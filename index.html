@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Berozgaar Engineer Club | MBM Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;700&family=Playfair+Display:ital,wght@1,700&family=JetBrains+Mono:wght@300&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <style>
+        :root {
+            --jodhpur-blue: #0077b6;
+            --sand: #e2d1b3;
+            --rust: #a0522d;
+            --paper: #f4f1ea;
+            --ink: #1b1b1b;
+            --glass: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--paper);
+            color: var(--ink);
+            font-family: 'Outfit', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(0, 119, 182, 0.05) 0%, transparent 80%),
+                url('https://www.transparenttextures.com/patterns/felt.png');
+        }
+
+        /* --- Cinematic Overlay --- */
+        .vignette {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, transparent 40%, rgba(0,0,0,0.3) 100%);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .grain {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('https://upload.wikimedia.org/wikipedia/commons/7/76/1k_Noise_Texture.png');
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 11;
+        }
+
+        /* --- Background Elements --- */
+        .blueprint-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(var(--glass) 1px, transparent 1px),
+                linear-gradient(90deg, var(--glass) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+            opacity: 0.5;
+        }
+
+        /* --- Header Section --- */
+        .hero {
+            text-align: center;
+            z-index: 5;
+            margin-bottom: 2rem;
+            animation: fadeIn 2s ease-out;
+        }
+
+        .title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 8vw, 4.5rem);
+            color: var(--rust);
+            text-transform: uppercase;
+            letter-spacing: -2px;
+            line-height: 0.9;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0px var(--sand);
+        }
+
+        .subtitle {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--jodhpur-blue);
+            letter-spacing: 3px;
+            background: rgba(0, 119, 182, 0.1);
+            padding: 5px 15px;
+            border-radius: 50px;
+            display: inline-block;
+        }
+
+        /* --- Central Object: The Mini Drafter --- */
+        .object-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .object-container:hover {
+            transform: scale(1.05);
+        }
+
+        .main-visual {
+            width: 100%;
+            filter: drop-shadow(20px 20px 30px rgba(0,0,0,0.2));
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Representing a Mini-Drafter & Chai Glass iconically */
+        .central-icon {
+            font-size: 150px;
+            color: var(--ink);
+            opacity: 0.8;
+            position: relative;
+        }
+
+        .chai-glass {
+            position: absolute;
+            bottom: -20px;
+            right: -20px;
+            font-size: 60px;
+            color: #d2691e;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.2));
+            animation: steam 2s infinite;
+        }
+
+        /* --- Floating Memory Tags --- */
+        .tag {
+            position: absolute;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            background: white;
+            border: 1px solid #ddd;
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.1);
+            transform: rotate(var(--r));
+            white-space: nowrap;
+            pointer-events: none;
+        }
+
+        /* --- Quotes --- */
+        #quote-display {
+            height: 50px;
+            margin-top: 30px;
+            font-style: italic;
+            color: #666;
+            text-align: center;
+            max-width: 80%;
+            transition: opacity 0.5s ease;
+        }
+
+        /* --- Music Player (Glassmorphism) --- */
+        .player-wrap {
+            position: fixed;
+            bottom: 30px;
+            width: 90%;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 24px;
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+
+        .track-info {
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .track-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .track-meta {
+            font-size: 0.7rem;
+            color: var(--jodhpur-blue);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .control-btn {
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: var(--ink);
+            transition: 0.2s;
+        }
+
+        .control-btn:hover {
+            color: var(--jodhpur-blue);
+            transform: scale(1.1);
+        }
+
+        .play-pause {
+            width: 45px;
+            height: 45px;
+            background: var(--ink);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .play-pause:hover {
+            background: var(--jodhpur-blue);
+            color: white;
+        }
+
+        .progress-container {
+            position: absolute;
+            top: 0; left: 25px; right: 25px;
+            height: 3px;
+            background: rgba(0,0,0,0.05);
+            border-radius: 3px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--jodhpur-blue);
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        /* --- Animations --- */
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(2deg); }
+        }
+
+        @keyframes steam {
+            0%, 100% { opacity: 0.4; transform: translateY(0); }
+            50% { opacity: 0.8; transform: translateY(-5px); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes clickWave {
+            from { transform: scale(1); opacity: 0.5; }
+            to { transform: scale(3); opacity: 0; }
+        }
+
+        .wave {
+            position: absolute;
+            border: 2px solid var(--jodhpur-blue);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: clickWave 0.6s ease-out forwards;
+        }
+
+        /* Hidden YT Player */
+        #yt-player {
+            position: absolute;
+            width: 0; height: 0;
+            pointer-events: none;
+        }
+
+        /* Status Pill */
+        .status-pill {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .dot {
+            width: 8px; height: 8px;
+            background: #4caf50;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #4caf50;
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        @media (max-width: 600px) {
+            .hero { margin-top: -50px; }
+            .object-container { transform: scale(0.8); }
+            .tag { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="grain"></div>
+    <div class="vignette"></div>
+    <div class="blueprint-bg"></div>
+
+    <div class="status-pill">
+        <div class="dot"></div>
+        <span style="font-family: 'JetBrains Mono';">MBM SERVER: ACTIVE</span>
+    </div>
+
+    <section class="hero">
+        <h1 class="title">Berozgaar<br>Engineer Club</h1>
+        <div class="subtitle">FACULTY OF ENGINEERING • MBMU</div>
+    </section>
+
+    <div class="object-container" id="mainObject">
+        <!-- Tags -->
+        <div class="tag" style="top: -20px; left: -100px; --r: -15deg;">Assignment: Pending</div>
+        <div class="tag" style="top: 40px; right: -120px; --r: 10deg;">Attendance: 12%</div>
+        <div class="tag" style="bottom: 20px; left: -130px; --r: 5deg;">Sessional Marks: 🤐</div>
+        <div class="tag" style="bottom: -10px; right: -80px; --r: -8deg;">Degree: Loading...</div>
+
+        <!-- Central Art -->
+        <div class="central-icon">
+            <i class="fas fa-drafting-compass"></i>
+            <div class="chai-glass">
+                <i class="fas fa-mug-hot"></i>
+            </div>
+        </div>
+    </div>
+
+    <div id="quote-display">"Bhai, file submit hui kya?"</div>
+
+    <!-- Music Player -->
+    <div class="player-wrap">
+        <div class="progress-container">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+        <div class="controls">
+            <i class="fas fa-backward-step control-btn" id="prevBtn"></i>
+            <div class="control-btn play-pause" id="playBtn">
+                <i class="fas fa-play" id="playIcon"></i>
+            </div>
+            <i class="fas fa-forward-step control-btn" id="nextBtn"></i>
+        </div>
+        <div class="track-info">
+            <div class="track-meta">Now Streaming Nostalgia</div>
+            <div class="track-name" id="trackName">Initializing Playlist...</div>
+        </div>
+    </div>
+
+    <div id="yt-player"></div>
+
+    <script>
+        // --- 1. Quotes Rotation ---
+        const quotes = [
+            "\"Jodhpur ki dhoop aur 8 baje wali class.\"",
+            "\"Bhai, mini-drafter set kar de, parallel line nahi ban rahi.\"",
+            "\"Kites fest ki raat, aur vo engineering wala sukoon.\"",
+            "\"Attendance kam hai, HOD room ke chakkar lagane padenge.\"",
+            "\"Chai sutta at the gate - the real engineer’s lounge.\"",
+            "\"Placement ho na ho, backlogs nahi rehne chahiye.\"",
+            "\"Last minute assignment writing is an Olympic sport.\"",
+            "\"MBM: Where stones are red, and students are... surviving.\""
+        ];
+        
+        let qIndex = 0;
+        const qElem = document.getElementById('quote-display');
+        
+        setInterval(() => {
+            qElem.style.opacity = 0;
+            setTimeout(() => {
+                qIndex = (qIndex + 1) % quotes.length;
+                qElem.innerText = quotes[qIndex];
+                qElem.style.opacity = 1;
+            }, 500);
+        }, 4000);
+
+        // --- 2. Keyboard & Click Interaction ---
+        const mainObj = document.getElementById('mainObject');
+        
+        function handleInteraction(e) {
+            // Visual Effect
+            const wave = document.createElement('div');
+            wave.className = 'wave';
+            const size = 100;
+            wave.style.width = wave.style.height = size + 'px';
+            
+            const rect = mainObj.getBoundingClientRect();
+            wave.style.left = '50%';
+            wave.style.top = '50%';
+            wave.style.marginLeft = wave.style.marginTop = -(size/2) + 'px';
+            
+            mainObj.appendChild(wave);
+            setTimeout(() => wave.remove(), 600);
+
+            // Audio Effect (Synthetic Mechanical Click)
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.1);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.1);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.1);
+        }
+
+        mainObj.addEventListener('click', handleInteraction);
+        window.addEventListener('keydown', (e) => {
+            if(e.code === 'Space' || e.code === 'Enter') handleInteraction();
+        });
+
+        // --- 3. YouTube Music Integration ---
+        // Playlist ID from the provided URL
+        const playlistId = 'PLrVryWMgbr7DJC4NWb0ER81_24cram6aU';
+        let player;
+        let isPlaying = false;
+
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('yt-player', {
+                height: '0', width: '0',
+                playerVars: {
+                    listType: 'playlist',
+                    list: playlistId,
+                    index: 1,
+                    loop: 1
+                },
+                events: {
+                    'onReady': onPlayerReady,
+                    'onStateChange': onPlayerStateChange
+                }
+            });
+        }
+
+        function onPlayerReady(event) {
+            const playBtn = document.getElementById('playBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const prevBtn = document.getElementById('prevBtn');
+
+            playBtn.addEventListener('click', () => {
+                if (isPlaying) {
+                    player.pauseVideo();
+                } else {
+                    player.playVideo();
+                }
+            });
+
+            nextBtn.addEventListener('click', () => player.nextVideo());
+            prevBtn.addEventListener('click', () => player.previousVideo());
+
+            // Progress tracking
+            setInterval(() => {
+                if (player && player.getCurrentTime) {
+                    const duration = player.getDuration();
+                    const current = player.getCurrentTime();
+                    if (duration > 0) {
+                        const pct = (current / duration) * 100;
+                        document.getElementById('progressBar').style.width = pct + '%';
+                    }
+                }
+            }, 1000);
+        }
+
+        function onPlayerStateChange(event) {
+            const playIcon = document.getElementById('playIcon');
+            const trackName = document.getElementById('trackName');
+
+            if (event.data == YT.PlayerState.PLAYING) {
+                isPlaying = true;
+                playIcon.className = 'fas fa-pause';
+                const videoData = player.getVideoData();
+                trackName.innerText = videoData.title || "Vibing in MBM...";
+            } else {
+                isPlaying = false;
+                playIcon.className = 'fas fa-play';
+            }
+        }
+
+        // Parallax Mouse Effect
+        document.addEventListener('mousemove', (e) => {
+            const moveX = (e.clientX - window.innerWidth / 2) / 100;
+            const moveY = (e.clientY - window.innerHeight / 2) / 100;
+            document.querySelector('.central-icon').style.transform = `translate(${moveX}px, ${moveY}px)`;
+        });
+    </script>
+</body>
+</html>
